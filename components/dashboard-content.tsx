@@ -1,0 +1,150 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { signOut } from "next-auth/react"
+import { RankingMatrix } from "@/components/ranking-matrix"
+
+export function DashboardContent() {
+  const router = useRouter()
+  const [selectedProperty, setSelectedProperty] = useState<string>("")
+  const [startDate, setStartDate] = useState("")
+  const [endDate, setEndDate] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [rankingData, setRankingData] = useState<any[]>([])
+
+  useEffect(() => {
+    const property = localStorage.getItem("selectedProperty")
+    if (!property) {
+      router.push("/properties")
+      return
+    }
+    setSelectedProperty(property)
+
+    // デフォルトの日付を設定（過去7日間）
+    const end = new Date()
+    const start = new Date()
+    start.setDate(start.getDate() - 7)
+
+    setEndDate(end.toISOString().split("T")[0])
+    setStartDate(start.toISOString().split("T")[0])
+  }, [router])
+
+  async function handleFetchData() {
+    if (!startDate || !endDate) {
+      alert("開始日と終了日を選択してください")
+      return
+    }
+
+    setLoading(true)
+    try {
+      const response = await fetch("/api/search-console/rankings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          property: selectedProperty,
+          startDate,
+          endDate,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error("データの取得に失敗しました")
+      }
+
+      const result = await response.json()
+      setRankingData(result.data)
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "エラーが発生しました")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function handleChangeProperty() {
+    localStorage.removeItem("selectedProperty")
+    router.push("/properties")
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* ヘッダー */}
+      <header className="border-b border-gray-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">
+                SEO Ranking Tool
+              </h1>
+              <p className="mt-1 text-sm text-gray-600">{selectedProperty}</p>
+            </div>
+            <div className="flex gap-4">
+              <button
+                onClick={handleChangeProperty}
+                className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              >
+                プロパティ変更
+              </button>
+              <button
+                onClick={() => signOut({ callbackUrl: "/" })}
+                className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              >
+                ログアウト
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* メインコンテンツ */}
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* 設定エリア */}
+        <div className="mb-8 rounded-lg bg-white p-6 shadow">
+          <h2 className="mb-4 text-lg font-semibold text-gray-900">
+            データ取得設定
+          </h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700">
+                開始日
+              </label>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700">
+                終了日
+              </label>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+            <div className="flex items-end">
+              <button
+                onClick={handleFetchData}
+                disabled={loading}
+                className="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:bg-gray-400"
+              >
+                {loading ? "取得中..." : "データ取得"}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* データ表示エリア */}
+        {rankingData.length > 0 && (
+          <RankingMatrix data={rankingData} startDate={startDate} endDate={endDate} />
+        )}
+      </main>
+    </div>
+  )
+}

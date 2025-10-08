@@ -1,0 +1,151 @@
+"use client"
+
+import { useMemo } from "react"
+import { format, eachDayOfInterval, parseISO } from "date-fns"
+
+interface RankingMatrixProps {
+  data: any[]
+  startDate: string
+  endDate: string
+}
+
+interface MatrixRow {
+  url: string
+  query: string
+  rankings: { [date: string]: number | null }
+}
+
+export function RankingMatrix({ data, startDate, endDate }: RankingMatrixProps) {
+  const { dates, matrixData } = useMemo(() => {
+    // 日付の配列を生成
+    const dateRange = eachDayOfInterval({
+      start: parseISO(startDate),
+      end: parseISO(endDate),
+    })
+    const dates = dateRange.map((date) => format(date, "yyyy-MM-dd"))
+
+    // データを整形
+    const grouped = new Map<string, MatrixRow>()
+
+    data.forEach((row) => {
+      const keys = row.keys || []
+      const url = keys.find((k: any) => k.page)?.page || ""
+      const query = keys.find((k: any) => k.query)?.query || ""
+      const date = keys.find((k: any) => k.date)?.date || ""
+      const position = row.position || null
+
+      const key = `${url}|||${query}`
+
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          url,
+          query,
+          rankings: {},
+        })
+      }
+
+      const item = grouped.get(key)!
+      item.rankings[date] = position
+    })
+
+    return {
+      dates,
+      matrixData: Array.from(grouped.values()),
+    }
+  }, [data, startDate, endDate])
+
+  function exportToCSV() {
+    // CSVヘッダー
+    const headers = ["URL", "検索キーワード", ...dates]
+
+    // CSVデータ
+    const rows = matrixData.map((row) => {
+      const rankings = dates.map((date) => row.rankings[date] ?? "-")
+      return [row.url, row.query, ...rankings]
+    })
+
+    // CSV文字列を生成
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
+    ].join("\n")
+
+    // BOM付きUTF-8でダウンロード
+    const bom = "\uFEFF"
+    const blob = new Blob([bom + csvContent], { type: "text/csv;charset=utf-8;" })
+    const link = document.createElement("a")
+    link.href = URL.createObjectURL(blob)
+    link.download = `ranking_data_${startDate}_${endDate}.csv`
+    link.click()
+  }
+
+  if (matrixData.length === 0) {
+    return (
+      <div className="rounded-lg bg-yellow-50 p-4 text-yellow-800">
+        <p>データが見つかりませんでした</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="rounded-lg bg-white p-6 shadow">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-lg font-semibold text-gray-900">
+          ランキングデータ（{matrixData.length}件）
+        </h2>
+        <button
+          onClick={exportToCSV}
+          className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
+        >
+          CSVエクスポート
+        </button>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-gray-200 bg-gray-50">
+              <th className="sticky left-0 z-10 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900">
+                URL
+              </th>
+              <th className="sticky left-0 z-10 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900">
+                検索キーワード
+              </th>
+              {dates.map((date) => (
+                <th
+                  key={date}
+                  className="whitespace-nowrap px-4 py-3 text-right font-semibold text-gray-900"
+                >
+                  {format(parseISO(date), "M/d")}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {matrixData.map((row, idx) => (
+              <tr
+                key={idx}
+                className="border-b border-gray-200 hover:bg-gray-50"
+              >
+                <td className="max-w-xs truncate px-4 py-3 text-gray-900">
+                  {row.url}
+                </td>
+                <td className="px-4 py-3 text-gray-900">{row.query}</td>
+                {dates.map((date) => (
+                  <td
+                    key={date}
+                    className="whitespace-nowrap px-4 py-3 text-right text-gray-700"
+                  >
+                    {row.rankings[date]
+                      ? row.rankings[date]!.toFixed(2)
+                      : "-"}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
