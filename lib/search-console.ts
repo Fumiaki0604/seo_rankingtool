@@ -1,4 +1,5 @@
 import { google } from "googleapis"
+import type { DimensionFilterGroup } from "@/types/search-console"
 
 export async function getSearchConsoleClient(accessToken: string) {
   const auth = new google.auth.OAuth2()
@@ -18,7 +19,7 @@ export interface RankingParams {
   startDate: string
   endDate: string
   dimensions?: string[]
-  dimensionFilterGroups?: any[]
+  dimensionFilterGroups?: DimensionFilterGroup[]
 }
 
 export async function getRankingData(

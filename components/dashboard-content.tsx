@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { signOut } from "next-auth/react"
 import { RankingMatrix } from "@/components/ranking-matrix"
+import type { SearchConsoleRow } from "@/types/search-console"
 
 export function DashboardContent() {
   const router = useRouter()
@@ -11,7 +12,7 @@ export function DashboardContent() {
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
   const [loading, setLoading] = useState(false)
-  const [rankingData, setRankingData] = useState<any[]>([])
+  const [rankingData, setRankingData] = useState<SearchConsoleRow[]>([])
 
   useEffect(() => {
     const property = localStorage.getItem("selectedProperty")

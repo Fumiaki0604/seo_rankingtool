@@ -2,9 +2,10 @@
 
 import { useMemo } from "react"
 import { format, eachDayOfInterval, parseISO } from "date-fns"
+import type { SearchConsoleRow, SearchConsoleKey } from "@/types/search-console"
 
 interface RankingMatrixProps {
-  data: any[]
+  data: SearchConsoleRow[]
   startDate: string
   endDate: string
 }
@@ -29,9 +30,9 @@ export function RankingMatrix({ data, startDate, endDate }: RankingMatrixProps) 
 
     data.forEach((row) => {
       const keys = row.keys || []
-      const url = keys.find((k: any) => k.page)?.page || ""
-      const query = keys.find((k: any) => k.query)?.query || ""
-      const date = keys.find((k: any) => k.date)?.date || ""
+      const url = keys.find((k: SearchConsoleKey) => k.page)?.page || ""
+      const query = keys.find((k: SearchConsoleKey) => k.query)?.query || ""
+      const date = keys.find((k: SearchConsoleKey) => k.date)?.date || ""
       const position = row.position || null
 
       const key = `${url}|||${query}`
