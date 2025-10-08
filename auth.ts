@@ -15,6 +15,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
     }),
   ],
+  session: {
+    strategy: "jwt",
+  },
   callbacks: {
     async jwt({ token, account }) {
       if (account) {
@@ -28,4 +31,5 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return session
     },
   },
+  debug: true, // デバッグモードを有効化
 })
