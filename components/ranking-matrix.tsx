@@ -1,8 +1,9 @@
 "use client"
 
-import { useMemo, useRef, useEffect } from "react"
+import { useMemo, useRef, useEffect, useState } from "react"
 import { format, eachDayOfInterval, parseISO, getDay } from "date-fns"
 import { ja } from "date-fns/locale"
+import { isHoliday } from "japanese-holidays"
 import type { SearchConsoleRow } from "@/types/search-console"
 
 interface RankingMatrixProps {
@@ -23,6 +24,7 @@ interface MatrixRow {
 export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows = 100 }: RankingMatrixProps) {
   const topScrollRef = useRef<HTMLDivElement>(null)
   const tableScrollRef = useRef<HTMLDivElement>(null)
+  const [scrollWidth, setScrollWidth] = useState(0)
 
   // URLからドメイン部分を除去する関数
   const removeProtocolAndDomain = (url: string): string => {
@@ -34,13 +36,33 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
     }
   }
 
-  // 曜日に応じた色を取得
+  // 曜日・祝日に応じた色を取得
   const getDateColor = (dateStr: string): string => {
-    const day = getDay(parseISO(dateStr))
+    const date = parseISO(dateStr)
+    const day = getDay(date)
+
+    // 祝日判定（年、月、日を渡す）
+    if (isHoliday(date)) return 'text-red-600' // 祝日
     if (day === 0) return 'text-red-600' // 日曜日
     if (day === 6) return 'text-blue-600' // 土曜日
     return 'text-gray-900'
   }
+
+  // スクロール幅の更新
+  useEffect(() => {
+    const updateScrollWidth = () => {
+      if (tableScrollRef.current) {
+        setScrollWidth(tableScrollRef.current.scrollWidth)
+      }
+    }
+
+    updateScrollWidth()
+    window.addEventListener('resize', updateScrollWidth)
+
+    return () => {
+      window.removeEventListener('resize', updateScrollWidth)
+    }
+  }, [data, startDate, endDate])
 
   // スクロール同期
   useEffect(() => {
@@ -184,17 +206,17 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
         className="overflow-x-auto sticky top-0 z-30 bg-white border-b border-gray-300"
         style={{ height: '20px' }}
       >
-        <div style={{ width: tableScrollRef.current?.scrollWidth || '100%', height: '1px' }}></div>
+        <div style={{ width: `${scrollWidth}px`, height: '1px' }}></div>
       </div>
 
       <div ref={tableScrollRef} className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-gray-200 bg-gray-50">
-              <th className="sticky left-0 z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300">
+              <th className="sticky left-0 z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 w-[200px]">
                 URL
               </th>
-              <th className="sticky left-[200px] z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300">
+              <th className="sticky left-[200px] z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 w-[400px]">
                 検索キーワード
               </th>
               {dates.map((date) => (
@@ -213,10 +235,10 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
                 key={idx}
                 className="border-b border-gray-200 hover:bg-gray-50"
               >
-                <td className="sticky left-0 z-10 bg-white max-w-[200px] truncate px-4 py-3 text-gray-900 border-r border-gray-300">
+                <td className="sticky left-0 z-10 bg-white w-[200px] truncate px-4 py-3 text-gray-900 border-r border-gray-300">
                   {removeProtocolAndDomain(row.url)}
                 </td>
-                <td className="sticky left-[200px] z-10 bg-white px-4 py-3 text-gray-900 border-r border-gray-300">{row.query}</td>
+                <td className="sticky left-[200px] z-10 bg-white w-[400px] px-4 py-3 text-gray-900 border-r border-gray-300">{row.query}</td>
                 {dates.map((date) => (
                   <td
                     key={date}
