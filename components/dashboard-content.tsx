@@ -11,6 +11,7 @@ export function DashboardContent() {
   const [selectedProperty, setSelectedProperty] = useState<string>("")
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
+  const [maxEndDate, setMaxEndDate] = useState("") // 終了日の最大値（当日の5日前）
   const [loading, setLoading] = useState(false)
   const [rankingData, setRankingData] = useState<SearchConsoleRow[]>([])
   const [minClicks, setMinClicks] = useState(1) // 最小クリック数フィルター
@@ -24,11 +25,14 @@ export function DashboardContent() {
     }
     setSelectedProperty(property)
 
-    // デフォルトの日付を設定（終了日：当日の3日前、開始日：終了日の1週間前）
+    // 終了日の最大値を設定（当日の5日前）
     const today = new Date()
-    const end = new Date(today)
-    end.setDate(today.getDate() - 3) // 当日の3日前
+    const maxEnd = new Date(today)
+    maxEnd.setDate(today.getDate() - 5)
+    setMaxEndDate(maxEnd.toISOString().split("T")[0])
 
+    // デフォルトの日付を設定（終了日：当日の5日前、開始日：終了日の1週間前）
+    const end = new Date(maxEnd)
     const start = new Date(end)
     start.setDate(end.getDate() - 7) // 終了日の1週間前
 
@@ -131,6 +135,7 @@ export function DashboardContent() {
                 <input
                   type="date"
                   value={endDate}
+                  max={maxEndDate}
                   onChange={(e) => setEndDate(e.target.value)}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />

@@ -92,10 +92,6 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
   }, [])
 
   const { dates, matrixData } = useMemo(() => {
-    // デバッグ: データ構造を確認
-    console.log("Raw data:", JSON.stringify(data.slice(0, 2), null, 2))
-    console.log("minClicks filter:", minClicks)
-
     // 日付の配列を生成
     const dateRange = eachDayOfInterval({
       start: parseISO(startDate),
@@ -106,7 +102,7 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
     // データを整形
     const grouped = new Map<string, MatrixRow>()
 
-    data.forEach((row, index) => {
+    data.forEach((row) => {
       const keys = row.keys || []
       // Search Console APIは keys を配列で返す
       // keys[0] = query, keys[1] = page, keys[2] = date
@@ -114,11 +110,6 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
       const url = typeof keys[1] === 'string' ? keys[1] : ""
       const date = typeof keys[2] === 'string' ? keys[2] : ""
       const position = row.position || null
-
-      // デバッグ: 最初の数行を確認
-      if (index < 3) {
-        console.log(`Row ${index}:`, { keys, query, url, date, position })
-      }
 
       const key = `${url}|||${query}`
 
@@ -144,8 +135,6 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
     // クリック数でソート（降順）して上位maxRows件のみ取得
     const sorted = filtered.sort((a, b) => b.totalClicks - a.totalClicks)
     const limited = sorted.slice(0, maxRows)
-
-    console.log(`Total items: ${grouped.size}, After filter: ${filtered.length}, After limit: ${limited.length}`)
 
     return {
       dates,
@@ -213,10 +202,10 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
         <table className="w-full border-collapse text-sm">
           <thead className="sticky top-0 z-10">
             <tr className="border-b border-gray-200 bg-gray-50">
-              <th className="sticky left-0 z-30 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300" style={{ width: '200px', minWidth: '200px', maxWidth: '200px' }}>
+              <th className="sticky left-0 z-30 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '200px', minWidth: '200px', maxWidth: '200px' }}>
                 URL
               </th>
-              <th className="sticky left-[200px] z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '300px', minWidth: '300px', maxWidth: '300px' }}>
+              <th className="sticky left-[200px] z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '270px', minWidth: '270px', maxWidth: '270px' }}>
                 検索キーワード
               </th>
               {dates.map((date) => (
@@ -235,10 +224,23 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
                 key={idx}
                 className="border-b border-gray-200 hover:bg-gray-50"
               >
-                <td className="sticky left-0 z-20 bg-white truncate px-4 py-3 text-gray-900 border-r border-gray-300" style={{ width: '200px', minWidth: '200px', maxWidth: '200px' }}>
-                  {removeProtocolAndDomain(row.url)}
+                <td className="sticky left-0 z-20 bg-white px-4 py-3 text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '200px', minWidth: '200px', maxWidth: '200px' }}>
+                  <div className="flex items-center gap-2">
+                    <span className="truncate flex-1">{removeProtocolAndDomain(row.url)}</span>
+                    <a
+                      href={row.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-shrink-0 text-blue-600 hover:text-blue-800"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                    </a>
+                  </div>
                 </td>
-                <td className="sticky left-[200px] z-10 bg-white px-4 py-3 text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '300px', minWidth: '300px', maxWidth: '300px' }}>{row.query}</td>
+                <td className="sticky left-[200px] z-10 bg-white px-4 py-3 text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '270px', minWidth: '270px', maxWidth: '270px', whiteSpace: 'normal', wordBreak: 'break-word' }}>{row.query}</td>
                 {dates.map((date) => (
                   <td
                     key={date}
