@@ -211,12 +211,12 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
 
       <div ref={tableScrollRef} className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
-          <thead>
+          <thead className="sticky top-0 z-10">
             <tr className="border-b border-gray-200 bg-gray-50">
-              <th className="sticky left-0 z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 w-[200px]">
+              <th className="sticky left-0 z-30 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 w-[100px] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
                 URL
               </th>
-              <th className="sticky left-[200px] z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 w-[400px]">
+              <th className="sticky left-[100px] z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 w-[800px] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
                 検索キーワード
               </th>
               {dates.map((date) => (
@@ -235,10 +235,10 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
                 key={idx}
                 className="border-b border-gray-200 hover:bg-gray-50"
               >
-                <td className="sticky left-0 z-10 bg-white w-[200px] truncate px-4 py-3 text-gray-900 border-r border-gray-300">
+                <td className="sticky left-0 z-20 bg-white w-[100px] truncate px-4 py-3 text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
                   {removeProtocolAndDomain(row.url)}
                 </td>
-                <td className="sticky left-[200px] z-10 bg-white w-[400px] px-4 py-3 text-gray-900 border-r border-gray-300">{row.query}</td>
+                <td className="sticky left-[100px] z-10 bg-white w-[800px] px-4 py-3 text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">{row.query}</td>
                 {dates.map((date) => (
                   <td
                     key={date}

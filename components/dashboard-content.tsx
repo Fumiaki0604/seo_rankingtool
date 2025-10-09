@@ -24,10 +24,13 @@ export function DashboardContent() {
     }
     setSelectedProperty(property)
 
-    // デフォルトの日付を設定（過去7日間）
-    const end = new Date()
-    const start = new Date()
-    start.setDate(start.getDate() - 7)
+    // デフォルトの日付を設定（終了日：当日の3日前、開始日：終了日の1週間前）
+    const today = new Date()
+    const end = new Date(today)
+    end.setDate(today.getDate() - 3) // 当日の3日前
+
+    const start = new Date(end)
+    start.setDate(end.getDate() - 7) // 終了日の1週間前
 
     setEndDate(end.toISOString().split("T")[0])
     setStartDate(start.toISOString().split("T")[0])
@@ -118,7 +121,7 @@ export function DashboardContent() {
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -129,7 +132,7 @@ export function DashboardContent() {
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -143,7 +146,7 @@ export function DashboardContent() {
                   min="0"
                   value={minClicks}
                   onChange={(e) => setMinClicks(Number(e.target.value))}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
               <div>
@@ -155,7 +158,7 @@ export function DashboardContent() {
                   min="1"
                   value={maxRows}
                   onChange={(e) => setMaxRows(Number(e.target.value))}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
               <div className="flex items-end">
