@@ -204,56 +204,6 @@ export function DashboardContent() {
                 </button>
               </div>
             </div>
-
-            {/* フィルター設定 */}
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  URLフィルター
-                </label>
-                <div className="flex gap-2">
-                  <select
-                    value={urlFilterType}
-                    onChange={(e) => setUrlFilterType(e.target.value as "exact" | "contains" | "regex")}
-                    className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  >
-                    <option value="contains">含む</option>
-                    <option value="exact">完全一致</option>
-                    <option value="regex">正規表現</option>
-                  </select>
-                  <input
-                    type="text"
-                    value={urlFilter}
-                    onChange={(e) => setUrlFilter(e.target.value)}
-                    placeholder="フィルター条件を入力"
-                    className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  キーワードフィルター
-                </label>
-                <div className="flex gap-2">
-                  <select
-                    value={keywordFilterType}
-                    onChange={(e) => setKeywordFilterType(e.target.value as "exact" | "contains" | "regex")}
-                    className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  >
-                    <option value="contains">含む</option>
-                    <option value="exact">完全一致</option>
-                    <option value="regex">正規表現</option>
-                  </select>
-                  <input
-                    type="text"
-                    value={keywordFilter}
-                    onChange={(e) => setKeywordFilter(e.target.value)}
-                    placeholder="フィルター条件を入力"
-                    className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  />
-                </div>
-              </div>
-            </div>
             </div>
           )}
         </div>
@@ -272,6 +222,10 @@ export function DashboardContent() {
             urlFilterType={urlFilterType}
             keywordFilter={keywordFilter}
             keywordFilterType={keywordFilterType}
+            onUrlFilterChange={setUrlFilter}
+            onUrlFilterTypeChange={setUrlFilterType}
+            onKeywordFilterChange={setKeywordFilter}
+            onKeywordFilterTypeChange={setKeywordFilterType}
           />
           </>
         )}

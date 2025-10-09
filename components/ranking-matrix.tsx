@@ -16,6 +16,10 @@ interface RankingMatrixProps {
   urlFilterType?: "exact" | "contains" | "regex"
   keywordFilter?: string
   keywordFilterType?: "exact" | "contains" | "regex"
+  onUrlFilterChange?: (value: string) => void
+  onUrlFilterTypeChange?: (type: "exact" | "contains" | "regex") => void
+  onKeywordFilterChange?: (value: string) => void
+  onKeywordFilterTypeChange?: (type: "exact" | "contains" | "regex") => void
 }
 
 interface MatrixRow {
@@ -25,7 +29,7 @@ interface MatrixRow {
   totalClicks: number
 }
 
-export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows = 100, urlFilter = "", urlFilterType = "contains", keywordFilter = "", keywordFilterType = "contains" }: RankingMatrixProps) {
+export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows = 100, urlFilter = "", urlFilterType = "contains", keywordFilter = "", keywordFilterType = "contains", onUrlFilterChange, onUrlFilterTypeChange, onKeywordFilterChange, onKeywordFilterTypeChange }: RankingMatrixProps) {
   const topScrollRef = useRef<HTMLDivElement>(null)
   const tableScrollRef = useRef<HTMLDivElement>(null)
   const [scrollWidth, setScrollWidth] = useState(0)
@@ -222,6 +226,56 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
         >
           CSVエクスポート
         </button>
+      </div>
+
+      {/* フィルター設定 */}
+      <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-sm font-medium text-gray-700">
+            URLフィルター
+          </label>
+          <div className="flex gap-2">
+            <select
+              value={urlFilterType}
+              onChange={(e) => onUrlFilterTypeChange?.(e.target.value as "exact" | "contains" | "regex")}
+              className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            >
+              <option value="contains">含む</option>
+              <option value="exact">完全一致</option>
+              <option value="regex">正規表現</option>
+            </select>
+            <input
+              type="text"
+              value={urlFilter}
+              onChange={(e) => onUrlFilterChange?.(e.target.value)}
+              placeholder="フィルター条件を入力"
+              className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
+          </div>
+        </div>
+        <div>
+          <label className="mb-1 block text-sm font-medium text-gray-700">
+            キーワードフィルター
+          </label>
+          <div className="flex gap-2">
+            <select
+              value={keywordFilterType}
+              onChange={(e) => onKeywordFilterTypeChange?.(e.target.value as "exact" | "contains" | "regex")}
+              className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            >
+              <option value="contains">含む</option>
+              <option value="exact">完全一致</option>
+              <option value="regex">正規表現</option>
+            </select>
+            <input
+              type="text"
+              value={keywordFilter}
+              onChange={(e) => onKeywordFilterChange?.(e.target.value)}
+              placeholder="フィルター条件を入力"
+              className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
+          </div>
+        </div>
       </div>
 
       {/* 上部固定スクロールバー */}
