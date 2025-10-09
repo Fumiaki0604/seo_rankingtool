@@ -213,10 +213,10 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
         <table className="w-full border-collapse text-sm">
           <thead className="sticky top-0 z-10">
             <tr className="border-b border-gray-200 bg-gray-50">
-              <th className="sticky left-0 z-30 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 w-[200px] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
+              <th className="sticky left-0 z-30 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300" style={{ width: '200px', minWidth: '200px', maxWidth: '200px' }}>
                 URL
               </th>
-              <th className="sticky left-[200px] z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 w-[300px] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
+              <th className="sticky left-[200px] z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '300px', minWidth: '300px', maxWidth: '300px' }}>
                 検索キーワード
               </th>
               {dates.map((date) => (
@@ -235,10 +235,10 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
                 key={idx}
                 className="border-b border-gray-200 hover:bg-gray-50"
               >
-                <td className="sticky left-0 z-20 bg-white w-[200px] truncate px-4 py-3 text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
+                <td className="sticky left-0 z-20 bg-white truncate px-4 py-3 text-gray-900 border-r border-gray-300" style={{ width: '200px', minWidth: '200px', maxWidth: '200px' }}>
                   {removeProtocolAndDomain(row.url)}
                 </td>
-                <td className="sticky left-[200px] z-10 bg-white w-[300px] px-4 py-3 text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">{row.query}</td>
+                <td className="sticky left-[200px] z-10 bg-white px-4 py-3 text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '300px', minWidth: '300px', maxWidth: '300px' }}>{row.query}</td>
                 {dates.map((date) => (
                   <td
                     key={date}
