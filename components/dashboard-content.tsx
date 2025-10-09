@@ -2,12 +2,14 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { signOut } from "next-auth/react"
+import { signOut, useSession } from "next-auth/react"
 import { RankingMatrix } from "@/components/ranking-matrix"
+import { RankingChart } from "@/components/ranking-chart"
 import type { SearchConsoleRow } from "@/types/search-console"
 
 export function DashboardContent() {
   const router = useRouter()
+  const { data: session } = useSession()
   const [selectedProperty, setSelectedProperty] = useState<string>("")
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
@@ -20,6 +22,7 @@ export function DashboardContent() {
   const [urlFilterType, setUrlFilterType] = useState<"exact" | "contains" | "regex">("contains") // URLフィルタータイプ
   const [keywordFilter, setKeywordFilter] = useState("") // キーワードフィルター
   const [keywordFilterType, setKeywordFilterType] = useState<"exact" | "contains" | "regex">("contains") // キーワードフィルタータイプ
+  const [isSettingsOpen, setIsSettingsOpen] = useState(true) // 設定パネルの開閉状態
 
   useEffect(() => {
     const property = localStorage.getItem("selectedProperty")
@@ -94,7 +97,7 @@ export function DashboardContent() {
               </h1>
               <p className="mt-1 text-sm text-gray-600">{selectedProperty}</p>
             </div>
-            <div className="flex gap-4">
+            <div className="flex items-center gap-4">
               <button
                 onClick={handleChangeProperty}
                 className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
@@ -107,6 +110,13 @@ export function DashboardContent() {
               >
                 ログアウト
               </button>
+              {session?.user?.image && (
+                <img
+                  src={session.user.image}
+                  alt={session.user.name || "User"}
+                  className="h-10 w-10 rounded-full border-2 border-gray-300"
+                />
+              )}
             </div>
           </div>
         </div>
@@ -115,11 +125,25 @@ export function DashboardContent() {
       {/* メインコンテンツ */}
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* 設定エリア */}
-        <div className="mb-8 rounded-lg bg-white p-6 shadow">
-          <h2 className="mb-4 text-lg font-semibold text-gray-900">
-            データ取得設定
-          </h2>
-          <div className="space-y-4">
+        <div className="mb-8 rounded-lg bg-white shadow">
+          <button
+            onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+            className="w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 transition-colors"
+          >
+            <h2 className="text-lg font-semibold text-gray-900">
+              データ取得設定
+            </h2>
+            <svg
+              className={`w-6 h-6 text-gray-600 transition-transform ${isSettingsOpen ? 'rotate-180' : ''}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          {isSettingsOpen && (
+            <div className="px-6 pb-6 space-y-4 border-t border-gray-200 pt-4">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">
@@ -230,12 +254,15 @@ export function DashboardContent() {
                 </div>
               </div>
             </div>
-          </div>
+            </div>
+          )}
         </div>
 
         {/* データ表示エリア */}
         {rankingData.length > 0 && (
-          <RankingMatrix
+          <>
+            <RankingChart data={rankingData} startDate={startDate} endDate={endDate} />
+            <RankingMatrix
             data={rankingData}
             startDate={startDate}
             endDate={endDate}
@@ -246,6 +273,7 @@ export function DashboardContent() {
             keywordFilter={keywordFilter}
             keywordFilterType={keywordFilterType}
           />
+          </>
         )}
       </main>
     </div>
