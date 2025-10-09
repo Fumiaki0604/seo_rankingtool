@@ -1,7 +1,8 @@
 "use client"
 
-import { useMemo } from "react"
-import { format, eachDayOfInterval, parseISO } from "date-fns"
+import { useMemo, useRef, useEffect } from "react"
+import { format, eachDayOfInterval, parseISO, getDay } from "date-fns"
+import { ja } from "date-fns/locale"
 import type { SearchConsoleRow } from "@/types/search-console"
 
 interface RankingMatrixProps {
@@ -20,6 +21,54 @@ interface MatrixRow {
 }
 
 export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows = 100 }: RankingMatrixProps) {
+  const topScrollRef = useRef<HTMLDivElement>(null)
+  const tableScrollRef = useRef<HTMLDivElement>(null)
+
+  // URLからドメイン部分を除去する関数
+  const removeProtocolAndDomain = (url: string): string => {
+    try {
+      const urlObj = new URL(url)
+      return urlObj.pathname + urlObj.search + urlObj.hash
+    } catch {
+      return url
+    }
+  }
+
+  // 曜日に応じた色を取得
+  const getDateColor = (dateStr: string): string => {
+    const day = getDay(parseISO(dateStr))
+    if (day === 0) return 'text-red-600' // 日曜日
+    if (day === 6) return 'text-blue-600' // 土曜日
+    return 'text-gray-900'
+  }
+
+  // スクロール同期
+  useEffect(() => {
+    const topScroll = topScrollRef.current
+    const tableScroll = tableScrollRef.current
+    if (!topScroll || !tableScroll) return
+
+    const handleTopScroll = () => {
+      if (tableScroll) {
+        tableScroll.scrollLeft = topScroll.scrollLeft
+      }
+    }
+
+    const handleTableScroll = () => {
+      if (topScroll) {
+        topScroll.scrollLeft = tableScroll.scrollLeft
+      }
+    }
+
+    topScroll.addEventListener('scroll', handleTopScroll)
+    tableScroll.addEventListener('scroll', handleTableScroll)
+
+    return () => {
+      topScroll.removeEventListener('scroll', handleTopScroll)
+      tableScroll.removeEventListener('scroll', handleTableScroll)
+    }
+  }, [])
+
   const { dates, matrixData } = useMemo(() => {
     // デバッグ: データ構造を確認
     console.log("Raw data:", JSON.stringify(data.slice(0, 2), null, 2))
@@ -129,22 +178,31 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
         </button>
       </div>
 
-      <div className="overflow-x-auto">
+      {/* 上部固定スクロールバー */}
+      <div
+        ref={topScrollRef}
+        className="overflow-x-auto sticky top-0 z-30 bg-white border-b border-gray-300"
+        style={{ height: '20px' }}
+      >
+        <div style={{ width: tableScrollRef.current?.scrollWidth || '100%', height: '1px' }}></div>
+      </div>
+
+      <div ref={tableScrollRef} className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-gray-200 bg-gray-50">
-              <th className="sticky left-0 z-10 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900">
+              <th className="sticky left-0 z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300">
                 URL
               </th>
-              <th className="sticky left-0 z-10 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900">
+              <th className="sticky left-[200px] z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300">
                 検索キーワード
               </th>
               {dates.map((date) => (
                 <th
                   key={date}
-                  className="whitespace-nowrap px-4 py-3 text-right font-semibold text-gray-900"
+                  className={`whitespace-nowrap px-4 py-3 text-right font-semibold ${getDateColor(date)}`}
                 >
-                  {format(parseISO(date), "M/d")}
+                  {format(parseISO(date), "M/d(E)", { locale: ja })}
                 </th>
               ))}
             </tr>
@@ -155,10 +213,10 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
                 key={idx}
                 className="border-b border-gray-200 hover:bg-gray-50"
               >
-                <td className="max-w-xs truncate px-4 py-3 text-gray-900">
-                  {row.url}
+                <td className="sticky left-0 z-10 bg-white max-w-[200px] truncate px-4 py-3 text-gray-900 border-r border-gray-300">
+                  {removeProtocolAndDomain(row.url)}
                 </td>
-                <td className="px-4 py-3 text-gray-900">{row.query}</td>
+                <td className="sticky left-[200px] z-10 bg-white px-4 py-3 text-gray-900 border-r border-gray-300">{row.query}</td>
                 {dates.map((date) => (
                   <td
                     key={date}
