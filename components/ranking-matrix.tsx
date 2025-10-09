@@ -18,6 +18,9 @@ interface MatrixRow {
 
 export function RankingMatrix({ data, startDate, endDate }: RankingMatrixProps) {
   const { dates, matrixData } = useMemo(() => {
+    // デバッグ: データ構造を確認
+    console.log("Raw data:", JSON.stringify(data.slice(0, 2), null, 2))
+
     // 日付の配列を生成
     const dateRange = eachDayOfInterval({
       start: parseISO(startDate),
@@ -28,12 +31,17 @@ export function RankingMatrix({ data, startDate, endDate }: RankingMatrixProps) 
     // データを整形
     const grouped = new Map<string, MatrixRow>()
 
-    data.forEach((row) => {
+    data.forEach((row, index) => {
       const keys = row.keys || []
       const url = keys.find((k: SearchConsoleKey) => k.page)?.page || ""
       const query = keys.find((k: SearchConsoleKey) => k.query)?.query || ""
       const date = keys.find((k: SearchConsoleKey) => k.date)?.date || ""
       const position = row.position || null
+
+      // デバッグ: 最初の数行を確認
+      if (index < 3) {
+        console.log(`Row ${index}:`, { keys, url, query, date, position })
+      }
 
       const key = `${url}|||${query}`
 

@@ -30,6 +30,9 @@ export async function POST(request: NextRequest) {
       dimensions: ["query", "page", "date"],
     })
 
+    console.log("Ranking data (first 2 rows):", JSON.stringify(data.slice(0, 2), null, 2))
+    console.log("Total rows:", data.length)
+
     return NextResponse.json({ data })
   } catch (error) {
     console.error("ランキングデータ取得エラー:", error)
