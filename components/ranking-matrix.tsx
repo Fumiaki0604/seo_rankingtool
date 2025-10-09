@@ -12,6 +12,10 @@ interface RankingMatrixProps {
   endDate: string
   minClicks?: number
   maxRows?: number
+  urlFilter?: string
+  urlFilterType?: "exact" | "contains" | "regex"
+  keywordFilter?: string
+  keywordFilterType?: "exact" | "contains" | "regex"
 }
 
 interface MatrixRow {
@@ -21,7 +25,7 @@ interface MatrixRow {
   totalClicks: number
 }
 
-export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows = 100 }: RankingMatrixProps) {
+export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows = 100, urlFilter = "", urlFilterType = "contains", keywordFilter = "", keywordFilterType = "contains" }: RankingMatrixProps) {
   const topScrollRef = useRef<HTMLDivElement>(null)
   const tableScrollRef = useRef<HTMLDivElement>(null)
   const [scrollWidth, setScrollWidth] = useState(0)
@@ -33,6 +37,28 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
       return urlObj.pathname + urlObj.search + urlObj.hash
     } catch {
       return url
+    }
+  }
+
+  // フィルター関数
+  const matchesFilter = (value: string, filter: string, filterType: "exact" | "contains" | "regex"): boolean => {
+    if (!filter) return true
+
+    try {
+      switch (filterType) {
+        case "exact":
+          return value === filter
+        case "contains":
+          return value.toLowerCase().includes(filter.toLowerCase())
+        case "regex":
+          const regex = new RegExp(filter, "i")
+          return regex.test(value)
+        default:
+          return true
+      }
+    } catch {
+      // 正規表現エラーの場合は含むで処理
+      return value.toLowerCase().includes(filter.toLowerCase())
     }
   }
 
@@ -127,10 +153,19 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
       item.totalClicks += row.clicks || 0
     })
 
-    // クリック数でフィルタリング
-    const filtered = Array.from(grouped.values()).filter(
-      (item) => item.totalClicks >= minClicks
-    )
+    // クリック数、URL、キーワードでフィルタリング
+    const filtered = Array.from(grouped.values()).filter((item) => {
+      // クリック数フィルター
+      if (item.totalClicks < minClicks) return false
+
+      // URLフィルター
+      if (!matchesFilter(item.url, urlFilter, urlFilterType)) return false
+
+      // キーワードフィルター
+      if (!matchesFilter(item.query, keywordFilter, keywordFilterType)) return false
+
+      return true
+    })
 
     // クリック数でソート（降順）して上位maxRows件のみ取得
     const sorted = filtered.sort((a, b) => b.totalClicks - a.totalClicks)
@@ -140,7 +175,7 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
       dates,
       matrixData: limited,
     }
-  }, [data, startDate, endDate, minClicks, maxRows])
+  }, [data, startDate, endDate, minClicks, maxRows, urlFilter, urlFilterType, keywordFilter, keywordFilterType, matchesFilter])
 
   function exportToCSV() {
     // CSVヘッダー

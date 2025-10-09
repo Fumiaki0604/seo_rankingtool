@@ -16,6 +16,10 @@ export function DashboardContent() {
   const [rankingData, setRankingData] = useState<SearchConsoleRow[]>([])
   const [minClicks, setMinClicks] = useState(1) // 最小クリック数フィルター
   const [maxRows, setMaxRows] = useState(100) // 表示件数上限
+  const [urlFilter, setUrlFilter] = useState("") // URLフィルター
+  const [urlFilterType, setUrlFilterType] = useState<"exact" | "contains" | "regex">("contains") // URLフィルタータイプ
+  const [keywordFilter, setKeywordFilter] = useState("") // キーワードフィルター
+  const [keywordFilterType, setKeywordFilterType] = useState<"exact" | "contains" | "regex">("contains") // キーワードフィルタータイプ
 
   useEffect(() => {
     const property = localStorage.getItem("selectedProperty")
@@ -176,12 +180,72 @@ export function DashboardContent() {
                 </button>
               </div>
             </div>
+
+            {/* フィルター設定 */}
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">
+                  URLフィルター
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    value={urlFilterType}
+                    onChange={(e) => setUrlFilterType(e.target.value as "exact" | "contains" | "regex")}
+                    className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  >
+                    <option value="contains">含む</option>
+                    <option value="exact">完全一致</option>
+                    <option value="regex">正規表現</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={urlFilter}
+                    onChange={(e) => setUrlFilter(e.target.value)}
+                    placeholder="フィルター条件を入力"
+                    className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">
+                  キーワードフィルター
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    value={keywordFilterType}
+                    onChange={(e) => setKeywordFilterType(e.target.value as "exact" | "contains" | "regex")}
+                    className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  >
+                    <option value="contains">含む</option>
+                    <option value="exact">完全一致</option>
+                    <option value="regex">正規表現</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={keywordFilter}
+                    onChange={(e) => setKeywordFilter(e.target.value)}
+                    placeholder="フィルター条件を入力"
+                    className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* データ表示エリア */}
         {rankingData.length > 0 && (
-          <RankingMatrix data={rankingData} startDate={startDate} endDate={endDate} minClicks={minClicks} maxRows={maxRows} />
+          <RankingMatrix
+            data={rankingData}
+            startDate={startDate}
+            endDate={endDate}
+            minClicks={minClicks}
+            maxRows={maxRows}
+            urlFilter={urlFilter}
+            urlFilterType={urlFilterType}
+            keywordFilter={keywordFilter}
+            keywordFilterType={keywordFilterType}
+          />
         )}
       </main>
     </div>
