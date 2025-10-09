@@ -9,6 +9,7 @@ interface RankingMatrixProps {
   startDate: string
   endDate: string
   minClicks?: number
+  maxRows?: number
 }
 
 interface MatrixRow {
@@ -18,7 +19,7 @@ interface MatrixRow {
   totalClicks: number
 }
 
-export function RankingMatrix({ data, startDate, endDate, minClicks = 1 }: RankingMatrixProps) {
+export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows = 100 }: RankingMatrixProps) {
   const { dates, matrixData } = useMemo(() => {
     // デバッグ: データ構造を確認
     console.log("Raw data:", JSON.stringify(data.slice(0, 2), null, 2))
@@ -69,13 +70,17 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1 }: Ranki
       (item) => item.totalClicks >= minClicks
     )
 
-    console.log(`Total items: ${grouped.size}, After filter: ${filtered.length}`)
+    // クリック数でソート（降順）して上位maxRows件のみ取得
+    const sorted = filtered.sort((a, b) => b.totalClicks - a.totalClicks)
+    const limited = sorted.slice(0, maxRows)
+
+    console.log(`Total items: ${grouped.size}, After filter: ${filtered.length}, After limit: ${limited.length}`)
 
     return {
       dates,
-      matrixData: filtered,
+      matrixData: limited,
     }
-  }, [data, startDate, endDate, minClicks])
+  }, [data, startDate, endDate, minClicks, maxRows])
 
   function exportToCSV() {
     // CSVヘッダー

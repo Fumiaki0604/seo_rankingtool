@@ -14,6 +14,7 @@ export function DashboardContent() {
   const [loading, setLoading] = useState(false)
   const [rankingData, setRankingData] = useState<SearchConsoleRow[]>([])
   const [minClicks, setMinClicks] = useState(1) // 最小クリック数フィルター
+  const [maxRows, setMaxRows] = useState(100) // 表示件数上限
 
   useEffect(() => {
     const property = localStorage.getItem("selectedProperty")
@@ -107,56 +108,72 @@ export function DashboardContent() {
           <h2 className="mb-4 text-lg font-semibold text-gray-900">
             データ取得設定
           </h2>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                開始日
-              </label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              />
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">
+                  開始日
+                </label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">
+                  終了日
+                </label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
+              </div>
             </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                終了日
-              </label>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">
-                最小クリック数
-              </label>
-              <input
-                type="number"
-                min="0"
-                value={minClicks}
-                onChange={(e) => setMinClicks(Number(e.target.value))}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              />
-            </div>
-            <div className="flex items-end">
-              <button
-                onClick={handleFetchData}
-                disabled={loading}
-                className="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:bg-gray-400"
-              >
-                {loading ? "取得中..." : "データ取得"}
-              </button>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">
+                  最小クリック数
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={minClicks}
+                  onChange={(e) => setMinClicks(Number(e.target.value))}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">
+                  表示件数上限
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  value={maxRows}
+                  onChange={(e) => setMaxRows(Number(e.target.value))}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
+              </div>
+              <div className="flex items-end">
+                <button
+                  onClick={handleFetchData}
+                  disabled={loading}
+                  className="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:bg-gray-400"
+                >
+                  {loading ? "取得中..." : "データ取得"}
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
         {/* データ表示エリア */}
         {rankingData.length > 0 && (
-          <RankingMatrix data={rankingData} startDate={startDate} endDate={endDate} minClicks={minClicks} />
+          <RankingMatrix data={rankingData} startDate={startDate} endDate={endDate} minClicks={minClicks} maxRows={maxRows} />
         )}
       </main>
     </div>
