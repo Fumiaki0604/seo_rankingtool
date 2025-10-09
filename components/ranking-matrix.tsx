@@ -8,18 +8,21 @@ interface RankingMatrixProps {
   data: SearchConsoleRow[]
   startDate: string
   endDate: string
+  minClicks?: number
 }
 
 interface MatrixRow {
   url: string
   query: string
   rankings: { [date: string]: number | null }
+  totalClicks: number
 }
 
-export function RankingMatrix({ data, startDate, endDate }: RankingMatrixProps) {
+export function RankingMatrix({ data, startDate, endDate, minClicks = 1 }: RankingMatrixProps) {
   const { dates, matrixData } = useMemo(() => {
     // デバッグ: データ構造を確認
     console.log("Raw data:", JSON.stringify(data.slice(0, 2), null, 2))
+    console.log("minClicks filter:", minClicks)
 
     // 日付の配列を生成
     const dateRange = eachDayOfInterval({
@@ -52,18 +55,27 @@ export function RankingMatrix({ data, startDate, endDate }: RankingMatrixProps) 
           url,
           query,
           rankings: {},
+          totalClicks: 0,
         })
       }
 
       const item = grouped.get(key)!
       item.rankings[date] = position
+      item.totalClicks += row.clicks || 0
     })
+
+    // クリック数でフィルタリング
+    const filtered = Array.from(grouped.values()).filter(
+      (item) => item.totalClicks >= minClicks
+    )
+
+    console.log(`Total items: ${grouped.size}, After filter: ${filtered.length}`)
 
     return {
       dates,
-      matrixData: Array.from(grouped.values()),
+      matrixData: filtered,
     }
-  }, [data, startDate, endDate])
+  }, [data, startDate, endDate, minClicks])
 
   function exportToCSV() {
     // CSVヘッダー
