@@ -198,9 +198,9 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
         <div style={{ width: `${scrollWidth}px`, height: '1px' }}></div>
       </div>
 
-      <div ref={tableScrollRef} className="overflow-x-auto">
+      <div ref={tableScrollRef} className="overflow-x-auto overflow-y-auto" style={{ maxHeight: 'calc(100vh - 400px)' }}>
         <table className="w-full border-collapse text-sm">
-          <thead className="sticky z-40" style={{ top: '20px' }}>
+          <thead className="sticky z-40" style={{ top: '0px' }}>
             <tr className="border-b border-gray-200 bg-gray-50">
               <th className="sticky left-0 z-50 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '200px', minWidth: '200px', maxWidth: '200px' }}>
                 URL
