@@ -1,11 +1,5 @@
-export interface SearchConsoleKey {
-  page?: string
-  query?: string
-  date?: string
-}
-
 export interface SearchConsoleRow {
-  keys?: SearchConsoleKey[]
+  keys?: string[] // [query, page, date] の順で文字列配列
   position?: number
   clicks?: number
   impressions?: number

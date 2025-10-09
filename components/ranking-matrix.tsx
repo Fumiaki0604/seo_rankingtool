@@ -2,7 +2,7 @@
 
 import { useMemo } from "react"
 import { format, eachDayOfInterval, parseISO } from "date-fns"
-import type { SearchConsoleRow, SearchConsoleKey } from "@/types/search-console"
+import type { SearchConsoleRow } from "@/types/search-console"
 
 interface RankingMatrixProps {
   data: SearchConsoleRow[]
@@ -33,14 +33,16 @@ export function RankingMatrix({ data, startDate, endDate }: RankingMatrixProps) 
 
     data.forEach((row, index) => {
       const keys = row.keys || []
-      const url = keys.find((k: SearchConsoleKey) => k.page)?.page || ""
-      const query = keys.find((k: SearchConsoleKey) => k.query)?.query || ""
-      const date = keys.find((k: SearchConsoleKey) => k.date)?.date || ""
+      // Search Console APIは keys を配列で返す
+      // keys[0] = query, keys[1] = page, keys[2] = date
+      const query = typeof keys[0] === 'string' ? keys[0] : ""
+      const url = typeof keys[1] === 'string' ? keys[1] : ""
+      const date = typeof keys[2] === 'string' ? keys[2] : ""
       const position = row.position || null
 
       // デバッグ: 最初の数行を確認
       if (index < 3) {
-        console.log(`Row ${index}:`, { keys, url, query, date, position })
+        console.log(`Row ${index}:`, { keys, query, url, date, position })
       }
 
       const key = `${url}|||${query}`
