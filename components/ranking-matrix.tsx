@@ -192,7 +192,7 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
       {/* 上部固定スクロールバー */}
       <div
         ref={topScrollRef}
-        className="overflow-x-auto sticky top-0 z-30 bg-white border-b border-gray-300"
+        className="overflow-x-auto sticky top-0 z-50 bg-white border-b border-gray-300"
         style={{ height: '20px' }}
       >
         <div style={{ width: `${scrollWidth}px`, height: '1px' }}></div>
@@ -200,12 +200,12 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
 
       <div ref={tableScrollRef} className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
-          <thead className="sticky top-0 z-10">
+          <thead className="sticky z-40" style={{ top: '20px' }}>
             <tr className="border-b border-gray-200 bg-gray-50">
-              <th className="sticky left-0 z-30 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '200px', minWidth: '200px', maxWidth: '200px' }}>
+              <th className="sticky left-0 z-50 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '200px', minWidth: '200px', maxWidth: '200px' }}>
                 URL
               </th>
-              <th className="sticky left-[200px] z-20 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '270px', minWidth: '270px', maxWidth: '270px' }}>
+              <th className="sticky left-[200px] z-50 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-900 border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" style={{ width: '270px', minWidth: '270px', maxWidth: '270px' }}>
                 検索キーワード
               </th>
               {dates.map((date) => (
