@@ -18,11 +18,35 @@ export function DashboardContent() {
   const [rankingData, setRankingData] = useState<SearchConsoleRow[]>([])
   const [minClicks, setMinClicks] = useState(1) // 最小クリック数フィルター
   const [maxRows, setMaxRows] = useState(100) // 表示件数上限
-  const [urlFilter, setUrlFilter] = useState("") // URLフィルター
+  const [urlFilter, setUrlFilter] = useState("") // URLフィルター（入力中）
   const [urlFilterType, setUrlFilterType] = useState<"exact" | "contains" | "regex">("contains") // URLフィルタータイプ
-  const [keywordFilter, setKeywordFilter] = useState("") // キーワードフィルター
+  const [keywordFilter, setKeywordFilter] = useState("") // キーワードフィルター（入力中）
   const [keywordFilterType, setKeywordFilterType] = useState<"exact" | "contains" | "regex">("contains") // キーワードフィルタータイプ
+  const [appliedUrlFilter, setAppliedUrlFilter] = useState("") // 適用済みURLフィルター
+  const [appliedUrlFilterType, setAppliedUrlFilterType] = useState<"exact" | "contains" | "regex">("contains")
+  const [appliedKeywordFilter, setAppliedKeywordFilter] = useState("") // 適用済みキーワードフィルター
+  const [appliedKeywordFilterType, setAppliedKeywordFilterType] = useState<"exact" | "contains" | "regex">("contains")
   const [isSettingsOpen, setIsSettingsOpen] = useState(true) // 設定パネルの開閉状態
+
+  // フィルター適用関数
+  const applyFilters = () => {
+    setAppliedUrlFilter(urlFilter)
+    setAppliedUrlFilterType(urlFilterType)
+    setAppliedKeywordFilter(keywordFilter)
+    setAppliedKeywordFilterType(keywordFilterType)
+  }
+
+  // フィルターリセット関数
+  const resetFilters = () => {
+    setUrlFilter("")
+    setUrlFilterType("contains")
+    setKeywordFilter("")
+    setKeywordFilterType("contains")
+    setAppliedUrlFilter("")
+    setAppliedUrlFilterType("contains")
+    setAppliedKeywordFilter("")
+    setAppliedKeywordFilterType("contains")
+  }
 
   useEffect(() => {
     const property = localStorage.getItem("selectedProperty")
@@ -222,10 +246,16 @@ export function DashboardContent() {
             urlFilterType={urlFilterType}
             keywordFilter={keywordFilter}
             keywordFilterType={keywordFilterType}
+            appliedUrlFilter={appliedUrlFilter}
+            appliedUrlFilterType={appliedUrlFilterType}
+            appliedKeywordFilter={appliedKeywordFilter}
+            appliedKeywordFilterType={appliedKeywordFilterType}
             onUrlFilterChange={setUrlFilter}
             onUrlFilterTypeChange={setUrlFilterType}
             onKeywordFilterChange={setKeywordFilter}
             onKeywordFilterTypeChange={setKeywordFilterType}
+            onApplyFilters={applyFilters}
+            onResetFilters={resetFilters}
           />
           </>
         )}

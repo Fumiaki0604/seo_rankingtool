@@ -22,6 +22,8 @@ npm start
 npm run lint
 ```
 
+**注意**: このプロジェクトは Next.js 15 の Turbopack を使用しています。ビルド・開発時のパフォーマンスが最適化されています。
+
 ## 環境変数設定
 
 `.env.local`ファイルに以下を設定：
@@ -60,10 +62,14 @@ GOOGLE_CLIENT_SECRET=<Google Cloud Consoleから取得>
 ### コンポーネント構成
 
 - **Server Components**: ページレベル（認証チェック、リダイレクト処理）
-- **Client Components**: インタラクティブな部分
-  - `dashboard-content.tsx`: 期間選択・データ取得ロジック
-  - `ranking-matrix.tsx`: マトリックス表示・CSVエクスポート
-  - `property-list.tsx`: プロパティ選択UI
+  - `app/page.tsx`: ルートページ（ログイン画面）
+  - `app/dashboard/page.tsx`: ダッシュボードページ
+  - `app/properties/page.tsx`: プロパティ選択ページ
+- **Client Components**: インタラクティブな部分（`"use client"` 指定）
+  - `components/dashboard-content.tsx`: 期間選択・データ取得ロジック
+  - `components/ranking-matrix.tsx`: マトリックス表示・CSVエクスポート・フィルタリング機能
+  - `components/property-list.tsx`: プロパティ選択UI（ローカルストレージ永続化）
+  - `components/session-provider.tsx`: NextAuth セッションプロバイダー
 
 ### データ変換ロジック
 
@@ -73,12 +79,30 @@ Search Console APIのレスポンスを以下の形式に変換（`ranking-matri
 {
   url: string,
   query: string,
-  rankings: { [date: string]: number | null }
+  rankings: { [date: string]: number | null },
+  totalClicks: number
 }
 ```
 
-- `eachDayOfInterval`で日付範囲を生成
+- `eachDayOfInterval`（date-fns）で日付範囲を生成
 - データがない日は`null`として扱い、表示時は「-」
+- 日本の祝日・週末は色分け表示（`japanese-holidays`ライブラリ使用）
+- URLはドメイン部分を除去してパス部分のみ表示
+
+### フィルタリング機能
+
+`ranking-matrix.tsx`で実装されているフィルター:
+
+1. **URLフィルター**: URL（パス部分）でフィルタリング
+2. **キーワードフィルター**: 検索クエリでフィルタリング
+3. **フィルタータイプ**:
+   - `exact`: 完全一致
+   - `contains`: 部分一致（デフォルト）
+   - `regex`: 正規表現マッチ
+4. **クリック数フィルター**: 最小クリック数による絞り込み
+5. **最大行数制限**: 表示行数の上限設定
+
+フィルター適用時は「フィルター適用」ボタンクリックでAPIリクエストが再実行されます。
 
 ## Google Cloud Console設定
 
@@ -91,3 +115,19 @@ Search Console APIのレスポンスを以下の形式に変換（`ranking-matri
 - リクエスト制限: 10,000/日
 - データ取得期間: 過去16ヶ月
 - 1リクエスト最大行数: 25,000行
+
+## 重要な実装ポイント
+
+### 型定義
+- `types/next-auth.d.ts`: NextAuth セッション型の拡張（`accessToken`を追加）
+- `types/search-console.d.ts`: Search Console API レスポンス型定義
+
+### 状態管理
+- **プロパティ選択**: `localStorage`に保存（キー: `selectedProperty`）
+- **セッション**: NextAuth の JWT strategy を使用
+- **アクセストークン**: JWT コールバックでセッションに含める（`auth.ts:23-28`）
+
+### UI/UX
+- 横スクロール同期: テーブルヘッダーとボディのスクロール連動
+- レスポンシブデザイン: Tailwind CSS v4 使用
+- 日付の色分け: 土曜（青）、日曜・祝日（赤）

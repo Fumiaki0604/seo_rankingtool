@@ -16,10 +16,16 @@ interface RankingMatrixProps {
   urlFilterType?: "exact" | "contains" | "regex"
   keywordFilter?: string
   keywordFilterType?: "exact" | "contains" | "regex"
+  appliedUrlFilter?: string
+  appliedUrlFilterType?: "exact" | "contains" | "regex"
+  appliedKeywordFilter?: string
+  appliedKeywordFilterType?: "exact" | "contains" | "regex"
   onUrlFilterChange?: (value: string) => void
   onUrlFilterTypeChange?: (type: "exact" | "contains" | "regex") => void
   onKeywordFilterChange?: (value: string) => void
   onKeywordFilterTypeChange?: (type: "exact" | "contains" | "regex") => void
+  onApplyFilters?: () => void
+  onResetFilters?: () => void
 }
 
 interface MatrixRow {
@@ -29,7 +35,7 @@ interface MatrixRow {
   totalClicks: number
 }
 
-export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows = 100, urlFilter = "", urlFilterType = "contains", keywordFilter = "", keywordFilterType = "contains", onUrlFilterChange, onUrlFilterTypeChange, onKeywordFilterChange, onKeywordFilterTypeChange }: RankingMatrixProps) {
+export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows = 100, urlFilter = "", urlFilterType = "contains", keywordFilter = "", keywordFilterType = "contains", appliedUrlFilter = "", appliedUrlFilterType = "contains", appliedKeywordFilter = "", appliedKeywordFilterType = "contains", onUrlFilterChange, onUrlFilterTypeChange, onKeywordFilterChange, onKeywordFilterTypeChange, onApplyFilters, onResetFilters }: RankingMatrixProps) {
   const topScrollRef = useRef<HTMLDivElement>(null)
   const tableScrollRef = useRef<HTMLDivElement>(null)
   const [scrollWidth, setScrollWidth] = useState(0)
@@ -157,16 +163,16 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
       item.totalClicks += row.clicks || 0
     })
 
-    // クリック数、URL、キーワードでフィルタリング
+    // クリック数、URL、キーワードでフィルタリング（適用済みフィルターを使用）
     const filtered = Array.from(grouped.values()).filter((item) => {
       // クリック数フィルター
       if (item.totalClicks < minClicks) return false
 
       // URLフィルター
-      if (!matchesFilter(item.url, urlFilter, urlFilterType)) return false
+      if (!matchesFilter(item.url, appliedUrlFilter, appliedUrlFilterType)) return false
 
       // キーワードフィルター
-      if (!matchesFilter(item.query, keywordFilter, keywordFilterType)) return false
+      if (!matchesFilter(item.query, appliedKeywordFilter, appliedKeywordFilterType)) return false
 
       return true
     })
@@ -179,7 +185,7 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
       dates,
       matrixData: limited,
     }
-  }, [data, startDate, endDate, minClicks, maxRows, urlFilter, urlFilterType, keywordFilter, keywordFilterType, matchesFilter])
+  }, [data, startDate, endDate, minClicks, maxRows, appliedUrlFilter, appliedUrlFilterType, appliedKeywordFilter, appliedKeywordFilterType, matchesFilter])
 
   function exportToCSV() {
     // CSVヘッダー
@@ -208,8 +214,16 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
 
   if (matrixData.length === 0) {
     return (
-      <div className="rounded-lg bg-yellow-50 p-4 text-yellow-800">
-        <p>データが見つかりませんでした</p>
+      <div className="rounded-lg bg-yellow-50 p-6">
+        <div className="flex items-center justify-between">
+          <p className="text-yellow-800">データが見つかりませんでした。フィルター条件を変更するか、リセットしてください。</p>
+          <button
+            onClick={onResetFilters}
+            className="rounded-lg bg-gray-600 px-6 py-2 text-sm font-medium text-white hover:bg-gray-700"
+          >
+            フィルターリセット
+          </button>
+        </div>
       </div>
     )
   }
@@ -229,52 +243,68 @@ export function RankingMatrix({ data, startDate, endDate, minClicks = 1, maxRows
       </div>
 
       {/* フィルター設定 */}
-      <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">
-            URLフィルター
-          </label>
-          <div className="flex gap-2">
-            <select
-              value={urlFilterType}
-              onChange={(e) => onUrlFilterTypeChange?.(e.target.value as "exact" | "contains" | "regex")}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            >
-              <option value="contains">含む</option>
-              <option value="exact">完全一致</option>
-              <option value="regex">正規表現</option>
-            </select>
-            <input
-              type="text"
-              value={urlFilter}
-              onChange={(e) => onUrlFilterChange?.(e.target.value)}
-              placeholder="フィルター条件を入力"
-              className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
+      <div className="mb-4 space-y-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              URLフィルター
+            </label>
+            <div className="flex gap-2">
+              <select
+                value={urlFilterType}
+                onChange={(e) => onUrlFilterTypeChange?.(e.target.value as "exact" | "contains" | "regex")}
+                className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                <option value="contains">含む</option>
+                <option value="exact">完全一致</option>
+                <option value="regex">正規表現</option>
+              </select>
+              <input
+                type="text"
+                value={urlFilter}
+                onChange={(e) => onUrlFilterChange?.(e.target.value)}
+                placeholder="フィルター条件を入力"
+                className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              キーワードフィルター
+            </label>
+            <div className="flex gap-2">
+              <select
+                value={keywordFilterType}
+                onChange={(e) => onKeywordFilterTypeChange?.(e.target.value as "exact" | "contains" | "regex")}
+                className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                <option value="contains">含む</option>
+                <option value="exact">完全一致</option>
+                <option value="regex">正規表現</option>
+              </select>
+              <input
+                type="text"
+                value={keywordFilter}
+                onChange={(e) => onKeywordFilterChange?.(e.target.value)}
+                placeholder="フィルター条件を入力"
+                className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
           </div>
         </div>
-        <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">
-            キーワードフィルター
-          </label>
-          <div className="flex gap-2">
-            <select
-              value={keywordFilterType}
-              onChange={(e) => onKeywordFilterTypeChange?.(e.target.value as "exact" | "contains" | "regex")}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            >
-              <option value="contains">含む</option>
-              <option value="exact">完全一致</option>
-              <option value="regex">正規表現</option>
-            </select>
-            <input
-              type="text"
-              value={keywordFilter}
-              onChange={(e) => onKeywordFilterChange?.(e.target.value)}
-              placeholder="フィルター条件を入力"
-              className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
-          </div>
+        <div className="flex justify-center gap-2">
+          <button
+            onClick={onApplyFilters}
+            className="rounded-lg bg-blue-600 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            フィルター実行
+          </button>
+          <button
+            onClick={onResetFilters}
+            className="rounded-lg bg-gray-600 px-6 py-2 text-sm font-medium text-white hover:bg-gray-700"
+          >
+            フィルターリセット
+          </button>
         </div>
       </div>
 
