@@ -3,7 +3,7 @@ import { GoogleAdsApi, Customer } from "google-ads-api"
 export interface SearchVolumeResult {
   keyword: string
   searchVolume: number | null
-  competition: string | null
+  competition: any
   error?: string
 }
 
