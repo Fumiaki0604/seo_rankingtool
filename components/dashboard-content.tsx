@@ -235,7 +235,15 @@ export function DashboardContent() {
         {/* データ表示エリア */}
         {rankingData.length > 0 && (
           <>
-            <RankingChart data={rankingData} startDate={startDate} endDate={endDate} />
+            <RankingChart
+              data={rankingData}
+              startDate={startDate}
+              endDate={endDate}
+              appliedUrlFilter={appliedUrlFilter}
+              appliedUrlFilterType={appliedUrlFilterType}
+              appliedKeywordFilter={appliedKeywordFilter}
+              appliedKeywordFilterType={appliedKeywordFilterType}
+            />
             <RankingMatrix
             data={rankingData}
             startDate={startDate}

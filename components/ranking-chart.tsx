@@ -10,14 +10,58 @@ interface RankingChartProps {
   data: SearchConsoleRow[]
   startDate: string
   endDate: string
+  appliedUrlFilter?: string
+  appliedUrlFilterType?: "exact" | "contains" | "regex"
+  appliedKeywordFilter?: string
+  appliedKeywordFilterType?: "exact" | "contains" | "regex"
 }
 
-export function RankingChart({ data, startDate, endDate }: RankingChartProps) {
+export function RankingChart({ data, startDate, endDate, appliedUrlFilter = "", appliedUrlFilterType = "contains", appliedKeywordFilter = "", appliedKeywordFilterType = "contains" }: RankingChartProps) {
+  // フィルター関数
+  const matchesFilter = (value: string, filter: string, filterType: "exact" | "contains" | "regex"): boolean => {
+    if (!filter) return true
+
+    try {
+      switch (filterType) {
+        case "exact":
+          return value === filter
+        case "contains":
+          return value.toLowerCase().includes(filter.toLowerCase())
+        case "regex":
+          const regex = new RegExp(filter, "i")
+          return regex.test(value)
+        default:
+          return true
+      }
+    } catch {
+      return value.toLowerCase().includes(filter.toLowerCase())
+    }
+  }
+
   const chartData = useMemo(() => {
+    // フィルタリングされたデータ
+    const filteredData = data.filter((row) => {
+      const keys = row.keys || []
+      const query = typeof keys[0] === 'string' ? keys[0] : ""
+      const url = typeof keys[1] === 'string' ? keys[1] : ""
+
+      // URLフィルター
+      if (appliedUrlFilter && !matchesFilter(url, appliedUrlFilter, appliedUrlFilterType)) {
+        return false
+      }
+
+      // キーワードフィルター
+      if (appliedKeywordFilter && !matchesFilter(query, appliedKeywordFilter, appliedKeywordFilterType)) {
+        return false
+      }
+
+      return true
+    })
+
     // 日付ごとの平均順位、クリック数、表示回数、CTRを計算
     const grouped = new Map<string, { position: number[], clicks: number, impressions: number }>()
 
-    data.forEach((row) => {
+    filteredData.forEach((row) => {
       const keys = row.keys || []
       const date = typeof keys[2] === 'string' ? keys[2] : ""
 
@@ -55,7 +99,7 @@ export function RankingChart({ data, startDate, endDate }: RankingChartProps) {
       })
 
     return chartArray
-  }, [data])
+  }, [data, appliedUrlFilter, appliedUrlFilterType, appliedKeywordFilter, appliedKeywordFilterType])
 
   if (chartData.length === 0) {
     return null
