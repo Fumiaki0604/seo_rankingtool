@@ -28,7 +28,9 @@ export async function getSearchVolumes(
     const response = await customer.keywordPlanIdeas.generateKeywordIdeas({
       customer_id: process.env.GOOGLE_ADS_CUSTOMER_ID!,
       language: "1005", // 日本語
-      geo_target_constants: ["2392"], // 日本
+      geo_target_constants: ["geoTargetConstants/2392"], // 日本
+      keyword_plan_network: "GOOGLE_SEARCH",
+      include_adult_keywords: false,
       keyword_seed: {
         keywords,
       },
