@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "date-fns": "^4.1.0",
+    "google-ads-api": "^21.0.1",
     "googleapis": "^161.0.0",
     "japanese-holidays": "^1.0.10",
     "next": "15.5.4",
