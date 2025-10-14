@@ -93,7 +93,7 @@ export function RankingChart({ data, startDate, endDate, appliedUrlFilter = "", 
           dateLabel: format(parseISO(date), "M/d(E)", { locale: ja }),
           平均掲載順位: Number(avgPosition.toFixed(2)),
           合計クリック数: stats.clicks,
-          合計表示回数: Math.round(stats.impressions / 10000), // 万単位
+          合計表示回数: stats.impressions, // 実数値で保存
           平均CTR: Number(ctr.toFixed(2)),
         }
       })
@@ -122,14 +122,14 @@ export function RankingChart({ data, startDate, endDate, appliedUrlFilter = "", 
         <div className="bg-purple-50 rounded-lg p-4">
           <div className="text-sm text-purple-600 font-medium mb-1">合計表示回数</div>
           <div className="text-2xl font-bold text-purple-900">
-            {(chartData.reduce((sum, d) => sum + d.合計表示回数, 0) * 10000).toLocaleString()}
+            {chartData.reduce((sum, d) => sum + d.合計表示回数, 0).toLocaleString()}
           </div>
         </div>
         <div className="bg-green-50 rounded-lg p-4">
           <div className="text-sm text-green-600 font-medium mb-1">平均CTR</div>
           <div className="text-2xl font-bold text-green-900">
             {((chartData.reduce((sum, d) => sum + d.合計クリック数, 0) /
-               (chartData.reduce((sum, d) => sum + d.合計表示回数, 0) * 10000)) * 100).toFixed(1)}%
+               chartData.reduce((sum, d) => sum + d.合計表示回数, 0)) * 100).toFixed(1)}%
           </div>
         </div>
         <div className="bg-orange-50 rounded-lg p-4">
